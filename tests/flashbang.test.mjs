@@ -4,7 +4,7 @@ import * as game from "./fake-server.mjs";
 import { actorPose, cameraAt, addSample, lerpAngle } from "../BP/scripts/clip.js";
 import { startRecording, stopRecording, touch, PUPPET_TAG } from "../BP/scripts/record.js";
 import { session, startReplay, stopReplay, restoreWorld, seek, startFilm, endFilm } from "../BP/scripts/replay.js";
-import { loadClip, saveClip, saveSettings, listClips, deleteClip } from "../BP/scripts/storage.js";
+import { loadClip, saveClip, saveSettings, listClips, deleteClip, saveLook } from "../BP/scripts/storage.js";
 
 beforeEach(() => {
   if (session) stopReplay();
@@ -160,5 +160,15 @@ test("dangerous creatures get no stand-in", () => {
   clip.actors[1].type = "minecraft:tnt";
   startReplay(player, clip);
   assert.equal(game.entities.some((e) => e.typeId === "minecraft:tnt"), false);
+  stopReplay();
+});
+
+test("a chosen skin is put on that player's stand-in", () => {
+  const { player, clip } = record();
+  saveLook("Me", { skin: 3, slim: true });
+  startReplay(player, clip);
+  const actor = game.entities.find((e) => e.typeId === "fb:actor");
+  assert.equal(actor.properties["fb:skin"], 3);
+  assert.equal(actor.properties["fb:slim"], true);
   stopReplay();
 });

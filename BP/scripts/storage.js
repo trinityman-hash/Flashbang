@@ -42,4 +42,8 @@ export function deleteClip(name) {
 }
 
 export const settings = () => ({ chunks: 4, scanRadius: 16, scanHeight: 8, budget: 600, hideTouch: false, ...(readJson("fb:settings") ?? {}) });
+// Chosen look per player name: { skin: 0 (Steve) to 8, slim: boolean }.
+export const looks = () => readJson("fb:looks") ?? {};
+export const saveLook = (name, look) => writeJson("fb:looks", { ...looks(), [name]: look });
+
 export const saveSettings = (s) => writeJson("fb:settings", s);

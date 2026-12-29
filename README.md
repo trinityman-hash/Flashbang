@@ -42,7 +42,13 @@ Hold an item and use it (long-press on a phone, right-click on a laptop).
 | Armor and held items of players | |
 | Time of day | From the start of the clip |
 
-Not recorded: particles, sounds, dropped items, weather, contents of chests, text on signs, your own skin (the replay actor looks like Steve).
+Not recorded: particles, sounds, dropped items, weather, contents of chests, text on signs.
+
+## Skins
+
+The game does not let an add-on read your skin, so the add-on has 8 skin slots. In a replay: Menu > **Player skins** > pick a player > pick a slot, and turn on slim arms for Alex-style skins. The choice is remembered for that player name.
+
+The slots start as plain coloured characters. To use real skins, save them as `skins/1.png` to `skins/8.png` next to `build.py`, then run `python3 build.py`.
 
 ## Good to know
 

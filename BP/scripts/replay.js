@@ -2,7 +2,7 @@ import { world, system, GameMode, HudVisibility, HudElement, InputButton, Button
 import { actorPose, cameraAt, lastAtOrBefore } from "./clip.js";
 import { setBlock } from "./blocks.js";
 import { takeSnapshot, restoreSnapshot } from "./snapshot.js";
-import { writeJson, readJson, remove, settings } from "./storage.js";
+import { writeJson, readJson, remove, settings, looks } from "./storage.js";
 import { PUPPET_TAG } from "./record.js";
 
 const BACKUP = "fb:backup";
@@ -28,7 +28,7 @@ export function startReplay(player, clip) {
     player: { name: player.name, mode: player.getGameMode(), location: player.location, rotation: player.getRotation() },
   });
 
-  session = { clip, dim, player, t: 0, speed: 1, playing: false, view: null, film: false, cursor: 0, puppets: new Map(), ticks: 0, interval: undefined };
+  session = { clip, dim, player, t: 0, speed: 1, playing: false, view: null, film: false, cursor: 0, looks: looks(), puppets: new Map(), ticks: 0, interval: undefined };
   session.items = new Set(dim.getEntities({ type: "minecraft:item" }).map((e) => e.id));
   try {
     player.setGameMode(GameMode.Creative); // lets you fly: the free camera
@@ -153,6 +153,9 @@ function render() {
       e.setProperty("fb:sneak", pose.sneak);
       e.setProperty("fb:moving", pose.moving && s.playing);
       e.setProperty("fb:speed", s.speed);
+      const look = s.looks[actor.name];
+      e.setProperty("fb:skin", look?.skin ?? 0);
+      e.setProperty("fb:slim", look?.slim ?? false);
       dress(puppet, actor);
     }
   });

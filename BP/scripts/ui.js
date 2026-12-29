@@ -1,6 +1,6 @@
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { putCamera } from "./clip.js";
-import { listClips, loadClip, saveClip, deleteClip, settings, saveSettings } from "./storage.js";
+import { listClips, loadClip, saveClip, deleteClip, settings, saveSettings, looks, saveLook } from "./storage.js";
 import { startRecording, stopRecording, isRecording } from "./record.js";
 import { session, startReplay, stopReplay, seek, setView, startFilm } from "./replay.js";
 
@@ -90,9 +90,28 @@ async function replayMenu(player) {
     [session.playing ? "Pause" : "Play", () => togglePlay(player)],
     ["Speed and time", () => timeMenu(player)],
     ["Cameras", () => cameraMenu(player)],
+    ["Player skins", () => skinMenu(player)],
     ["Film (hides all buttons)", () => filmStart(player)],
     ["Close replay", () => stopReplay()],
   ]);
+}
+
+async function skinMenu(player) {
+  const names = [...new Set(session.clip.actors.filter((a) => a.type === "minecraft:player").map((a) => a.name))];
+  await buttons(player, "Player skins", "Pick who to change.", [...names.map((name) => /** @type {[string, () => any]} */ ([name, () => skinChoice(player, name)])), ["Back", () => replayMenu(player)]]);
+}
+
+async function skinChoice(player, name) {
+  const look = looks()[name] ?? { skin: 0, slim: false };
+  const res = await new ModalFormData()
+    .title(name)
+    .dropdown("Skin", ["Steve", ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `Skin slot ${i}`)], { defaultValueIndex: look.skin })
+    .toggle("Slim arms (Alex style)", { defaultValue: look.slim })
+    .show(player);
+  if (res.canceled || !session) return;
+  const [skin, slim] = res.formValues;
+  saveLook(name, { skin: Number(skin), slim: Boolean(slim) });
+  session.looks = looks();
 }
 
 async function timeMenu(player) {
